@@ -5,8 +5,8 @@ import {PrivacyNotice} from './Trust';
 import React,{useEffect,useRef,useState} from 'react';
 import {sessionApi} from './AccountsConnector';
 
-export default function Portfolio({reviewer=false,faculty=false}){
- const [items,setItems]=useState([]),[title,setTitle]=useState(''),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[message,setMessage]=useState(''),[offset,setOffset]=useState(0);
+export default function Portfolio({reviewer=false,faculty=false,initialTitle=""}){
+ const [items,setItems]=useState([]),[title,setTitle]=useState(initialTitle),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[message,setMessage]=useState(''),[offset,setOffset]=useState(0);
  const input=useRef(null);
  async function load(){setLoading(true);try{setItems(await sessionApi('/portfolio?offset='+offset))}catch(e){setError(e.message)}finally{setLoading(false)}}
  useEffect(()=>{load()},[offset]);

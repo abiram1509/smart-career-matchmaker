@@ -41,6 +41,8 @@ async def lifespan(app):
         from .accounts import migrate as migrate_accounts
         from .connector import migrate as migrate_connector
         migrate_accounts(db)
+        from .learning_progress import migrate as migrate_learning
+        migrate_learning(db)
         migrate_connector(db)
         from .portfolio import migrate as migrate_portfolio
         migrate_portfolio(db)
@@ -75,6 +77,8 @@ from .recruitment import router as recruitment_router
 app.include_router(recruitment_router)
 from .privacy import router as privacy_router
 app.include_router(privacy_router)
+from .learning_progress import router as learning_router
+app.include_router(learning_router)
 app.include_router(auth_router)
 app.include_router(connector_router)
 from .owner import router as owner_router

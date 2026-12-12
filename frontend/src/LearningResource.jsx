@@ -1,0 +1,9 @@
+import React,{useEffect,useState} from 'react';
+import {sessionApi} from './AccountsConnector';
+export default function LearningResource({resource,skill,onCertificate}){
+ const [done,setDone]=useState(false),[busy,setBusy]=useState('loading'),[error,setError]=useState('');
+ const explainError=e=>e.message==='Not Found'?'Learning progress is unavailable on this server. Restart the app server, then refresh this page.':e.message;
+ useEffect(()=>{let active=true;setBusy('loading');setDone(false);setError('');sessionApi('/learning-progress').then(rows=>{if(active)setDone(rows.some(r=>r.skill===skill&&new URL(r.url).href===new URL(resource.url).href))}).catch(e=>{if(active)setError(explainError(e))}).finally(()=>{if(active)setBusy('')});return()=>{active=false}},[skill,resource.url]);
+ async function toggle(){if(busy)return;setBusy('saving');setError('');try{await sessionApi('/learning-progress',{skill,url:resource.url,title:resource.title,completed:!done},'PUT');setDone(!done)}catch(e){setError(explainError(e))}finally{setBusy('')}}
+ return <div className="panel" style={{padding:16,marginTop:12}}><a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title} ({resource.type}) ↗</a><p role="status" aria-live="polite">{busy==='loading'?'Loading completion status…':busy==='saving'?'Saving your progress…':done?'Completed — self-reported':error?'Completion status could not be confirmed':'Completion not recorded'}</p><button type="button" className="button secondary" disabled={!!busy} onClick={toggle}>{busy==='loading'?'Loading…':busy==='saving'?'Saving…':done?'Mark incomplete':'Mark completed'}</button>{done&&<button type="button" className="text-button" onClick={()=>onCertificate(resource.title)}>Upload certificate</button>}{error&&<p className="error" role="alert">{error}</p>}</div>
+}
